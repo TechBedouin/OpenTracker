@@ -1,0 +1,2001 @@
+generator client {
+  provider        = "prisma-client-js"
+  previewFeatures = ["fullTextSearch", "postgresqlExtensions"]
+}
+
+datasource db {
+  provider   = "postgresql"
+  url        = env("DATABASE_URL")
+  directUrl  = env("DIRECT_URL")
+  extensions = [pgcrypto, vector, pg_trgm]
+}
+
+model User {
+  id               String    @id @default(cuid())
+  email            String    @unique
+  emailVerified    DateTime?
+  hashedPassword   String?
+  name             String?
+  handle           String?   @unique
+  image            String?
+  bio              String?
+  timezone         String    @default("UTC")
+  locale           String    @default("en-US")
+  currency         String    @default("USD")
+  twoFactorSecret     String?
+  twoFactorEnabled    Boolean   @default(false)
+  twoFactorBackupCodes String?  @db.Text
+  vaultHash           String?
+  stripeCustomerId String?   @unique
+  role             UserRole  @default(USER)
+  featureFlags     Json      @default("{}")
+  createdAt        DateTime  @default(now())
+  deletedAt        DateTime?
+
+  accounts           Account[]
+  sessions           UserSession[]
+  subscription       Subscription?
+  paymentMethods     PaymentMethod[]
+  notificationPrefs  NotificationPreference[]
+  apiKeys            ApiKey[]
+  themePref          ThemePreference?
+  imports            ImportJob[]
+  exports            ExportJob[]
+  auditLogs          AuditLog[]
+  devices            Device[]
+  trades             Trade[]
+  savedFilters       SavedFilter[]
+  tags               Tag[]
+  collections        Collection[]
+  quizSessions       QuizSession[]
+  screenshots        Screenshot[]
+  checkIns           CheckIn[]
+  voiceNotes         VoiceNote[]
+  behavioralPatterns BehavioralPattern[]
+  moodEntries        MoodEntry[]
+  emotionalBaseline  EmotionalBaseline?
+  futureSelfLetters  FutureSelfLetter[]
+  riskProfile        RiskProfile?   @relation("UserRiskProfile")
+  dailyEquity        DailyEquity[]
+  behavioralEvents   BehavioralEvent[]
+  setupStats         SetupStat[]
+  marketRegimes      MarketRegime[]
+  simulations        Simulation[]
+  asymmetryScores    AsymmetryScore[]
+  setups             Setup[]
+  setupTags          SetupTag[]
+  setupNotes         SetupNote[]
+  conversations      Conversation[]
+  tradeGrades        TradeGrade[]
+  aiReviews          AIReview[]
+  coachingPlans      CoachingPlan[]
+  aiPatterns         AIPattern[]
+  goals              Goal[]
+  habitLogs          HabitLog[]
+  milestones         Milestone[]
+  streaks            Streak[]
+  dailyRituals       DailyRitual[]
+  weeklyReviews      WeeklyReview[]
+  personalRecords    PersonalRecord[]
+  reports            Report[]
+  reportTemplates    ReportTemplate[]
+  scheduledReports   ScheduledReport[]
+  publicProfile      PublicProfile?
+  journalEntries     JournalEntry[]
+  notifications      Notification[]
+  drawdownAlerts     DrawdownAlert[]
+  morningBriefs      MorningBrief[]
+  tiltStates         TiltState[]
+
+  @@index([deletedAt])
+}
+
+model UserSession {
+  id           String   @id @default(cuid())
+  userId       String
+  sessionToken String   @unique
+  expires      DateTime
+  ipAddress    String?
+  userAgent    String?  @db.Text
+  createdAt    DateTime @default(now())
+  user         User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+  @@index([expires])
+}
+
+model VerificationToken {
+  identifier String
+  token      String   @unique
+  expires    DateTime
+  type       String   @default("EMAIL")
+  createdAt  DateTime @default(now())
+
+  @@unique([identifier, token])
+  @@index([expires])
+}
+
+enum UserRole {
+  USER
+  ADMIN
+  SUPPORT
+}
+
+model Subscription {
+  id                String        @id @default(cuid())
+  userId            String        @unique
+  user              User          @relation(fields: [userId], references: [id], onDelete: Cascade)
+  stripeSubId       String        @unique
+  tier              Tier
+  status            SubStatus
+  currentPeriodEnd  DateTime
+  cancelAtPeriodEnd Boolean       @default(false)
+  scheduledTier     Tier?
+  createdAt         DateTime      @default(now())
+  updatedAt         DateTime      @updatedAt
+}
+
+enum Tier {
+  FREE
+  PRO
+  PREMIUM
+}
+
+enum SubStatus {
+  ACTIVE
+  PAST_DUE
+  CANCELED
+  INCOMPLETE
+  TRIALING
+}
+
+model PaymentMethod {
+  id                    String   @id @default(cuid())
+  userId                String
+  user                  User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  stripePaymentMethodId String   @unique
+  brand                 String
+  last4                 String
+  expMonth              Int
+  expYear               Int
+  isDefault             Boolean  @default(false)
+  createdAt             DateTime @default(now())
+
+  @@index([userId])
+}
+
+model NotificationPreference {
+  id          String           @id @default(cuid())
+  userId      String
+  user        User             @relation(fields: [userId], references: [id], onDelete: Cascade)
+  category    NotifCategory
+  channel     NotifChannel
+  enabled     Boolean          @default(true)
+  quietStart  String?
+  quietEnd    String?
+  subToggles  Json?
+  updatedAt   DateTime         @updatedAt
+
+  @@unique([userId, category, channel])
+  @@index([userId])
+}
+
+enum NotifCategory {
+  TRADE_ALERTS
+  AI_COACH
+  RISK_ENGINE
+  REPORTS
+  BILLING
+  PRODUCT
+  MARKETING
+}
+
+enum NotifChannel {
+  PUSH
+  EMAIL
+  IN_APP
+}
+
+model ApiKey {
+  id           String   @id @default(cuid())
+  userId       String
+  user         User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  provider     String
+  label        String
+  encryptedKey Bytes
+  iv           Bytes
+  lastUsedAt   DateTime?
+  revokedAt    DateTime?
+  createdAt    DateTime @default(now())
+
+  @@index([userId, provider])
+}
+
+model ThemePreference {
+  id            String   @id @default(cuid())
+  userId        String   @unique
+  user          User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  mode          ThemeMode @default(DARK)
+  accent        String   @default("#3B82F6")
+  density       Density  @default(DEFAULT)
+  font          Font     @default(INTER)
+  motion        Motion   @default(FULL)
+  chartPalette  Json?
+  customTokens  Json?
+  updatedAt     DateTime @updatedAt
+}
+
+enum ThemeMode {
+  DARK
+  LIGHT
+  SYSTEM
+}
+
+enum Density {
+  COMPACT
+  DEFAULT
+  COMFORTABLE
+}
+
+enum Font {
+  INTER
+  IBM_PLEX_SANS
+  JETBRAINS_MONO
+}
+
+enum Motion {
+  FULL
+  REDUCED
+  OFF
+}
+
+model ImportJob {
+  id         String     @id @default(cuid())
+  userId     String
+  user       User       @relation(fields: [userId], references: [id], onDelete: Cascade)
+  source     ImportJobSource
+  status     ImportJobStatus @default(PENDING)
+  fileKey    String?
+  rowCount   Int        @default(0)
+  errorLog   Json?
+  mapping    Json?
+  startedAt  DateTime   @default(now())
+  completedAt DateTime?
+  accountId  String?
+  account    Account?   @relation(fields: [accountId], references: [id], onDelete: SetNull)
+
+  @@index([userId, startedAt])
+  @@index([status])
+}
+
+enum ImportJobSource {
+  TRADEZELLA
+  TRADERVUE
+  EDGEWONK
+  CSV
+  MT4_HTML
+  MT5_HTML
+  MT5_PDF
+  CTRADER_CSV
+  GENERIC
+}
+
+enum ImportJobStatus {
+  PENDING
+  PARSING
+  MAPPING
+  PREVIEW
+  COMMITTED
+  FAILED
+  CANCELLED
+}
+
+model ExportJob {
+  id          String     @id @default(cuid())
+  userId      String
+  user        User       @relation(fields: [userId], references: [id], onDelete: Cascade)
+  status      ExportStatus @default(PENDING)
+  fileKey     String?
+  expiresAt   DateTime?
+  sizeBytes   Int?
+  errorLog    Json?
+  createdAt   DateTime   @default(now())
+  completedAt DateTime?
+
+  @@index([userId, createdAt])
+}
+
+enum ExportStatus {
+  PENDING
+  GENERATING
+  READY
+  FAILED
+  EXPIRED
+}
+
+model Device {
+  id         String   @id @default(cuid())
+  userId     String
+  user       User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  userAgent  String   @db.Text
+  ip         String?
+  location   String?
+  os         String?
+  browser    String?
+  lastSeen   DateTime @default(now())
+  revokedAt  DateTime?
+  createdAt  DateTime @default(now())
+
+  @@index([userId, lastSeen])
+}
+
+model AuditLog {
+  id        String   @id @default(cuid())
+  userId    String?
+  user      User?    @relation(fields: [userId], references: [id], onDelete: SetNull)
+  action    String
+  resource  String?
+  ip        String?
+  userAgent String?  @db.Text
+  metadata  Json?
+  hmac      String
+  createdAt DateTime @default(now())
+
+  @@index([userId, createdAt])
+  @@index([action, createdAt])
+}
+
+model Broker {
+  id         String     @id @default(cuid())
+  name       String
+  type       BrokerType
+  oauthUrl   String?
+  apiBaseUrl String?
+  isActive   Boolean    @default(true)
+  createdAt  DateTime   @default(now())
+  accounts   Account[]
+}
+
+enum BrokerType {
+  MT5
+  CSV_MANUAL
+  CTRADER
+  TRADELOCKER
+  DXTRADE
+  TRADOVATE
+  OTHER
+}
+
+model Account {
+  id              String        @id @default(cuid())
+  userId          String
+  user            User          @relation(fields: [userId], references: [id], onDelete: Cascade)
+  brokerId        String?
+  broker          Broker?       @relation(fields: [brokerId], references: [id], onDelete: SetNull)
+  name            String
+  type            AccountType
+  status          AccountStatus @default(ACTIVE)
+  startingBalance Decimal       @db.Decimal(18, 2)
+  currentBalance  Decimal?      @db.Decimal(18, 2)
+  currentEquity   Decimal?      @db.Decimal(18, 2)
+  currency        String        @default("USD")
+  leverage        Int?
+  challengeStart  DateTime?
+  challengeEnd    DateTime?
+  tags            String[]
+  healthScore     Int?
+  lastSyncAt      DateTime?
+  syncStatus      SyncStatus    @default(NEVER)
+  archivedAt      DateTime?
+  dailyDDLimit    Decimal       @default(3.0) @db.Decimal(5, 2)
+  weeklyDDLimit   Decimal       @default(5.0) @db.Decimal(5, 2)
+  maxDDLimit      Decimal       @default(10.0) @db.Decimal(5, 2)
+  dailyRiskCapR   Float?
+  createdAt       DateTime      @default(now())
+  updatedAt       DateTime      @updatedAt
+
+  connection        BrokerConnection?
+  positions         Position[]
+  tradeImports      TradeImport[]
+  syncLogs          SyncLog[]
+  propFirmRules     PropFirmRule?
+  complianceChecks  ComplianceCheck[]
+  trades            Trade[]
+  riskEvents        RiskEvent[]
+  drawdowns         DrawdownPeriod[]
+  simulations       Simulation[]
+  morningBriefs      MorningBrief[]
+  tiltStates         TiltState[]
+  dailyRituals       DailyRitual[]
+  riskProfile        RiskProfile?   @relation("AccountRiskProfile")
+  importJobs         ImportJob[]
+  drawdownAlerts    DrawdownAlert[]
+
+  @@index([userId, status])
+  @@index([userId, archivedAt])
+  @@index([userId, type])
+  @@index([brokerId])
+}
+
+enum AccountType {
+  REAL
+  DEMO
+  PROP_CHALLENGE
+  PROP_FUNDED
+  PAPER
+}
+
+enum AccountStatus {
+  ACTIVE
+  PAUSED
+  ARCHIVED
+}
+
+enum SyncStatus {
+  NEVER
+  SYNCING
+  OK
+  STALE
+  ERROR
+}
+
+model BrokerConnection {
+  id             String     @id @default(cuid())
+  accountId      String     @unique
+  account        Account    @relation(fields: [accountId], references: [id], onDelete: Cascade)
+  authMethod     AuthMethod
+  encryptedCreds Bytes
+  dataKeyId      String
+  iv             Bytes
+  expiresAt      DateTime?
+  lastRefreshAt  DateTime?
+  createdAt      DateTime   @default(now())
+  updatedAt      DateTime   @updatedAt
+}
+
+enum AuthMethod {
+  OAUTH
+  API_KEY
+  CREDENTIALS
+  STATEMENT_ONLY
+}
+
+model Position {
+  id             String       @id @default(cuid())
+  accountId      String
+  account        Account      @relation(fields: [accountId], references: [id], onDelete: Cascade)
+  externalId     String
+  symbol         String
+  side           PositionSide
+  size           Decimal      @db.Decimal(18, 4)
+  entryPrice     Decimal      @db.Decimal(18, 5)
+  currentPrice   Decimal?     @db.Decimal(18, 5)
+  sl             Decimal?     @db.Decimal(18, 5)
+  tp             Decimal?     @db.Decimal(18, 5)
+  unrealizedPnl  Decimal?     @db.Decimal(18, 2)
+  openedAt       DateTime
+  closedAt       DateTime?
+  updatedAt      DateTime     @updatedAt
+
+  @@unique([accountId, externalId])
+  @@index([accountId, closedAt])
+}
+
+enum PositionSide {
+  BUY
+  SELL
+}
+
+model TradeImport {
+  id           String       @id @default(cuid())
+  accountId    String
+  account      Account      @relation(fields: [accountId], references: [id], onDelete: Cascade)
+  source       ImportSource
+  fileName     String?
+  status       ImportStatus @default(PENDING)
+  totalRows    Int
+  importedRows Int          @default(0)
+  skippedRows  Int          @default(0)
+  errors       Json?
+  rawData      Bytes?
+  startedAt    DateTime     @default(now())
+  completedAt  DateTime?
+
+  @@index([accountId, startedAt])
+}
+
+enum ImportSource {
+  MT5_HTML
+  MT5_PDF
+  CSV
+  BROKER_API
+}
+
+enum ImportStatus {
+  PENDING
+  PARSING
+  MAPPING
+  PREVIEW
+  COMMITTED
+  FAILED
+}
+
+model SyncLog {
+  id         String      @id @default(cuid())
+  accountId  String
+  account    Account     @relation(fields: [accountId], references: [id], onDelete: Cascade)
+  type       SyncType
+  status     SyncResult
+  message    String?
+  itemsCount Int         @default(0)
+  duration   Int?
+  createdAt  DateTime    @default(now())
+
+  @@index([accountId, createdAt])
+}
+
+enum SyncType {
+  BALANCE
+  POSITIONS
+  TRADES
+  FULL
+}
+
+enum SyncResult {
+  SUCCESS
+  PARTIAL
+  FAILURE
+}
+
+model PropFirmRule {
+  id              String   @id @default(cuid())
+  accountId       String   @unique
+  account         Account  @relation(fields: [accountId], references: [id], onDelete: Cascade)
+  templateId      String?
+  template        PropFirmTemplate? @relation(fields: [templateId], references: [id], onDelete: SetNull)
+  dailyDdPercent    Decimal  @db.Decimal(5, 2)
+  totalDdPercent    Decimal  @db.Decimal(5, 2)
+  profitTargetPct   Decimal  @db.Decimal(5, 2)
+  minTradingDays    Int
+  maxTradingDays    Int?
+  timeLimitDays     Int
+  consistencyRule   Boolean  @default(false)
+  consistencyPct    Decimal? @db.Decimal(5, 2)
+  weekendHolding    Boolean  @default(false)
+  newsTrading       Boolean  @default(true)
+  scalingPlan       Json?
+  customRules       Json?
+  createdAt         DateTime @default(now())
+  updatedAt         DateTime @updatedAt
+}
+
+model PropFirmTemplate {
+  id          String         @id @default(cuid())
+  firmName    String
+  productName String
+  rules       Json
+  isActive    Boolean        @default(true)
+  createdAt   DateTime       @default(now())
+  propRules   PropFirmRule[]
+
+  @@index([firmName, productName])
+}
+
+model ComplianceCheck {
+  id           String           @id @default(cuid())
+  accountId    String
+  account      Account          @relation(fields: [accountId], references: [id], onDelete: Cascade)
+  ruleType     String
+  status       ComplianceStatus
+  currentValue Decimal          @db.Decimal(18, 4)
+  threshold    Decimal          @db.Decimal(18, 4)
+  bufferPct    Decimal          @db.Decimal(5, 2)
+  message      String?
+  checkedAt    DateTime         @default(now())
+
+  @@index([accountId, ruleType, checkedAt])
+}
+
+enum ComplianceStatus {
+  OK
+  WARNING
+  VIOLATED
+}
+
+model DrawdownAlert {
+  id          String   @id @default(cuid())
+  userId      String
+  user        User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  accountId   String
+  account     Account  @relation(fields: [accountId], references: [id], onDelete: Cascade)
+  ruleType    String
+  threshold   Int
+  delivered   Boolean  @default(false)
+  channels    String[]
+  triggeredAt DateTime @default(now())
+
+  @@index([userId, triggeredAt])
+  @@index([accountId, triggeredAt])
+}
+
+model Trade {
+  id              String      @id @default(cuid())
+  userId          String
+  user            User        @relation(fields: [userId], references: [id], onDelete: Cascade)
+  accountId       String
+  account         Account     @relation(fields: [accountId], references: [id], onDelete: Cascade)
+  setupId         String?
+  setup           Setup?      @relation(fields: [setupId], references: [id], onDelete: SetNull)
+  pair            Pair
+  direction       Direction
+  session         Session
+  status          TradeStatus @default(OPEN)
+
+  entry           Decimal     @db.Decimal(18, 8)
+  stopLoss        Decimal     @db.Decimal(18, 8)
+  takeProfit      Decimal?    @db.Decimal(18, 8)
+  exit            Decimal?    @db.Decimal(18, 8)
+
+  lotSize         Decimal     @db.Decimal(10, 3)
+  riskPct         Decimal     @db.Decimal(5, 2)
+  riskAmount      Decimal     @db.Decimal(12, 2)
+  rrPlanned       Decimal     @db.Decimal(5, 2)
+  rrActual        Decimal?    @db.Decimal(5, 2)
+  pips            Decimal?    @db.Decimal(10, 2)
+  pnl             Decimal?    @db.Decimal(12, 2)
+  pnlR            Decimal?    @db.Decimal(5, 2)
+
+  htfBias         Bias
+  ltfSetup        String[]
+  whyITookThis    String      @db.Text
+  confidenceEntry Int
+  emotionEntry    Emotion
+  emotionMid      Emotion?
+  emotionClose    Emotion?
+  regretScore     Int?
+  wouldTakeAgain  Boolean?
+  lessonsLearned  String?     @db.Text
+  tags            String[]
+
+  preFlightPassed Boolean     @default(false)
+  preFlightSkips  Json?
+
+  processGrade    LetterGrade?
+  grade           LetterGrade?
+  tiltSnapshot    Json?
+  mindStatePre    Int?
+  mindStatePost   Int?
+  isOpen          Boolean     @default(true)
+
+  voiceNoteUrl    String?
+  voiceTranscript String?     @db.Text
+
+  entryTime       DateTime
+  exitTime        DateTime?
+  createdAt       DateTime    @default(now())
+  updatedAt       DateTime    @updatedAt
+
+  tradeScreenshots    TradeScreenshot[]
+  annotations         TradeAnnotation[]
+  editLog             TradeEditLog[]
+  checkIn             CheckIn?
+  tradeGrade          TradeGrade?
+  adherenceRecord     AdherenceRecord?
+
+  @@index([userId, entryTime(sort: Desc)])
+  @@index([userId, pair, entryTime(sort: Desc)])
+  @@index([userId, status])
+  @@index([userId, session])
+  @@index([userId, confidenceEntry])
+  @@index([userId, setupId])
+  @@index([userId, accountId, entryTime(sort: Desc)])
+  @@index([tags], type: Gin)
+  @@unique([userId, accountId, pair, entryTime, entry, lotSize], name: "trade_fingerprint")
+}
+
+model TradeAnnotation {
+  id        String         @id @default(cuid())
+  tradeId   String
+  trade     Trade          @relation(fields: [tradeId], references: [id], onDelete: Cascade)
+  kind      AnnotationKind
+  payload   Json
+  createdAt DateTime       @default(now())
+
+  @@index([tradeId])
+}
+
+enum AnnotationKind {
+  ZONE
+  LEVEL
+  TEXT
+  ARROW
+}
+
+model TradeEditLog {
+  id        String   @id @default(cuid())
+  tradeId   String
+  trade     Trade    @relation(fields: [tradeId], references: [id], onDelete: Cascade)
+  userId    String
+  diff      Json
+  reason    String?
+  createdAt DateTime @default(now())
+
+  @@index([tradeId])
+  @@index([userId, createdAt])
+}
+
+model SavedFilter {
+  id        String   @id @default(cuid())
+  userId    String
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  name      String
+  query     Json
+  isPinned  Boolean  @default(false)
+  createdAt DateTime @default(now())
+
+  @@index([userId])
+}
+
+model Screenshot {
+  id                String    @id @default(cuid())
+  userId            String
+  user              User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  originalKey       String
+  thumbnailKey      String?
+  mediumKey         String?
+  blurhash          String?   @db.VarChar(64)
+  width             Int
+  height            Int
+  fileSize          Int
+  mimeType          String
+  capturedAt        DateTime?
+  uploadedAt        DateTime  @default(now())
+  timezone          String?
+  ocrText           String?   @db.Text
+  detectedPair      String?
+  detectedTimeframe String?
+  detectedSession   String?
+  aiAnalyzed        Boolean   @default(false)
+  aiAnalyzedAt      DateTime?
+  aiModel           String?
+  aiRawResponse     Json?
+  embedding         Unsupported("vector(512)")?
+  embeddingModel    String?
+  phash             String?   @db.VarChar(16)
+  annotations       Json?
+  annotationsVersion Int      @default(1)
+  notes             String?   @db.Text
+  isArchived        Boolean   @default(false)
+  isAplus           Boolean   @default(false)
+  isTrashed         Boolean   @default(false)
+  trashedAt         DateTime?
+  createdAt         DateTime  @default(now())
+  updatedAt         DateTime  @updatedAt
+
+  detections        PatternDetection[]
+  tradeLinks        TradeScreenshot[]
+  collections       Collection[]      @relation("CollectionScreenshots")
+  tags              Tag[]             @relation("ScreenshotTags")
+  quizAttempts      QuizAttempt[]
+
+  @@index([userId, capturedAt])
+  @@index([userId, detectedPair])
+  @@index([userId, isArchived])
+  @@index([userId, isAplus])
+  @@index([userId, isTrashed])
+  @@index([phash])
+}
+
+model PatternDetection {
+  id           String         @id @default(cuid())
+  screenshotId String
+  screenshot   Screenshot     @relation(fields: [screenshotId], references: [id], onDelete: Cascade)
+  type         DetectionType
+  bbox         Json
+  priceLevel   Decimal?       @db.Decimal(10, 5)
+  timeframe    String?
+  confidence   Float
+  accepted     Boolean        @default(false)
+  rejected     Boolean        @default(false)
+  createdAt    DateTime       @default(now())
+
+  @@index([screenshotId, type])
+  @@index([type, accepted])
+}
+
+enum DetectionType {
+  BOS
+  CHOCH
+  FVG
+  ORDER_BLOCK
+  LIQUIDITY_SWEEP
+  INDUCEMENT
+  PREMIUM_ZONE
+  DISCOUNT_ZONE
+  SESSION_HIGH
+  SESSION_LOW
+  SWING_HIGH
+  SWING_LOW
+}
+
+model TradeScreenshot {
+  id           String         @id @default(cuid())
+  tradeId      String
+  trade        Trade          @relation(fields: [tradeId], references: [id], onDelete: Cascade)
+  screenshotId String
+  screenshot   Screenshot     @relation(fields: [screenshotId], references: [id], onDelete: Cascade)
+  role         ScreenshotRole
+  order        Int            @default(0)
+  createdAt    DateTime       @default(now())
+
+  @@unique([tradeId, screenshotId])
+  @@index([tradeId, order])
+  @@index([screenshotId])
+}
+
+enum ScreenshotRole {
+  HTF_CONTEXT
+  ENTRY
+  MID_TRADE
+  EXIT
+  REVIEW
+  ANNOTATED
+  CONTEXT
+  LTF
+  HTF
+}
+
+model Tag {
+  id        String       @id @default(cuid())
+  userId    String
+  user      User         @relation(fields: [userId], references: [id], onDelete: Cascade)
+  name      String
+  slug      String
+  color     String?      @db.VarChar(7)
+  category  TagCategory
+  count     Int          @default(0)
+  parentId  String?
+  parent    Tag?         @relation("TagHierarchy", fields: [parentId], references: [id], onDelete: SetNull)
+  children  Tag[]        @relation("TagHierarchy")
+  screenshots Screenshot[] @relation("ScreenshotTags")
+
+  @@unique([userId, slug])
+  @@index([userId, category])
+  @@index([userId, parentId])
+}
+
+enum TagCategory {
+  HTF_TIMEFRAME
+  LTF_TIMEFRAME
+  SESSION
+  PATTERN
+  PAIR
+  SETUP_TYPE
+  OUTCOME
+  CUSTOM
+}
+
+model Collection {
+  id          String      @id @default(cuid())
+  userId      String
+  user        User        @relation(fields: [userId], references: [id], onDelete: Cascade)
+  name        String
+  description String?
+  isSmart     Boolean     @default(false)
+  queryJson   Json?
+  screenshots Screenshot[] @relation("CollectionScreenshots")
+  createdAt   DateTime    @default(now())
+  updatedAt   DateTime    @updatedAt
+
+  @@index([userId, isSmart])
+}
+
+model QuizSession {
+  id             String        @id @default(cuid())
+  userId         String
+  user           User          @relation(fields: [userId], references: [id], onDelete: Cascade)
+  startedAt      DateTime      @default(now())
+  completedAt    DateTime?
+  totalQuestions Int
+  correctCount   Int           @default(0)
+  categories     Json
+  attempts       QuizAttempt[]
+
+  @@index([userId, startedAt])
+}
+
+model QuizAttempt {
+  id            String      @id @default(cuid())
+  sessionId     String
+  session       QuizSession @relation(fields: [sessionId], references: [id], onDelete: Cascade)
+  screenshotId  String
+  screenshot    Screenshot  @relation(fields: [screenshotId], references: [id], onDelete: Cascade)
+  questionType  String
+  userAnswer    String
+  correctAnswer String
+  isCorrect     Boolean
+  responseMs    Int
+  createdAt     DateTime    @default(now())
+
+  @@index([sessionId])
+  @@index([screenshotId])
+}
+
+model CheckIn {
+  id            String       @id @default(cuid())
+  userId        String
+  user          User         @relation(fields: [userId], references: [id], onDelete: Cascade)
+  type          CheckInType
+  tradeId       String?      @unique
+  trade         Trade?       @relation(fields: [tradeId], references: [id], onDelete: SetNull)
+  voiceNoteId   String?      @unique
+  voiceNote     VoiceNote?   @relation(fields: [voiceNoteId], references: [id], onDelete: SetNull)
+  mood          Int?
+  energy        Int?
+  sleepHours    Float?
+  sleepQuality  Int?
+  confidence    Int?
+  intention     String?      @db.Text
+  hesitation    Boolean      @default(false)
+  hesitationMs  Int?
+  fomo          Boolean      @default(false)
+  gutFeel       Int?
+  satisfaction  Int?
+  regret        Int?
+  relief        Int?
+  frustration   Int?
+  lesson        String?      @db.Text
+  dqs           Int?
+  createdAt     DateTime     @default(now())
+
+  @@index([userId, createdAt])
+  @@index([userId, type, createdAt])
+}
+
+enum CheckInType {
+  MORNING
+  PRE_TRADE
+  POST_TRADE
+}
+
+model VoiceNote {
+  id            String   @id @default(cuid())
+  userId        String
+  user          User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  audioUrl      String
+  durationSec   Int
+  transcript    String?  @db.Text
+  toneScore     Float?
+  sentiment     String?
+  pitchVar      Float?
+  rateWPM       Int?
+  checkIn       CheckIn?
+  createdAt     DateTime @default(now())
+
+  @@index([userId, createdAt])
+}
+
+model BehavioralPattern {
+  id              String       @id @default(cuid())
+  userId          String
+  user            User         @relation(fields: [userId], references: [id], onDelete: Cascade)
+  type            PatternType
+  severity        Int
+  message         String       @db.Text
+  evidence        Json
+  acknowledgedAt  DateTime?
+  createdAt       DateTime     @default(now())
+
+  @@index([userId, createdAt])
+  @@index([userId, type])
+}
+
+enum PatternType {
+  OVERTRADING
+  REVENGE
+  TILT
+  SESSION_CREEP
+  FOMO_CLUSTER
+  SIZE_CREEP
+  HESITATION_IGNORED
+}
+
+model MoodEntry {
+  id        String   @id @default(cuid())
+  userId    String
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  mood      Int
+  energy    Int
+  context   String?
+  source    String?
+  createdAt DateTime @default(now())
+
+  @@index([userId, createdAt])
+}
+
+model EmotionalBaseline {
+  userId     String   @id
+  user       User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  moodMean   Float
+  moodStd    Float
+  energyMean Float
+  energyStd  Float?
+  updatedAt  DateTime @updatedAt
+}
+
+model FutureSelfLetter {
+  id              String    @id @default(cuid())
+  userId          String
+  user            User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  title           String
+  content         String    @db.Text
+  triggers        Json
+  lastDeliveredAt DateTime?
+  createdAt       DateTime  @default(now())
+
+  @@index([userId, createdAt])
+}
+
+model RiskProfile {
+  id                String   @id @default(cuid())
+  userId            String   @unique
+  user              User     @relation("UserRiskProfile", fields: [userId], references: [id], onDelete: Cascade)
+  accountId         String?  @unique
+  account           Account? @relation("AccountRiskProfile", fields: [accountId], references: [id], onDelete: Cascade)
+  defaultRiskPct    Decimal  @default(2.0) @db.Decimal(5, 2)
+  maxRiskPct        Decimal  @default(3.0) @db.Decimal(5, 2)
+  kellyFraction     Decimal  @default(0.5) @db.Decimal(5, 2)
+  useKelly          Boolean  @default(false)
+  cooldownAfterLoss Int      @default(0)
+  preferredPairs    String[]
+  updatedAt         DateTime @updatedAt
+}
+
+model RiskEvent {
+  id          String         @id @default(cuid())
+  accountId   String
+  account     Account        @relation(fields: [accountId], references: [id], onDelete: Cascade)
+  type        RiskEventType
+  payload     Json
+  amount      Decimal?       @db.Decimal(12, 2)
+  pctOfEquity Decimal?       @db.Decimal(5, 2)
+  occurredAt  DateTime       @default(now())
+
+  @@index([accountId, occurredAt])
+  @@index([type, occurredAt])
+}
+
+enum RiskEventType {
+  PRE_TRADE_VALIDATION
+  DAILY_RESET
+  WEEKLY_RESET
+  LOCKOUT_TRIGGERED
+  LOCKOUT_LIFTED
+  KELLY_RECALC
+  RULE_DEVIATION
+}
+
+model DrawdownPeriod {
+  id            String     @id @default(cuid())
+  accountId     String
+  account       Account    @relation(fields: [accountId], references: [id], onDelete: Cascade)
+  periodType    PeriodType
+  startBalance  Decimal    @db.Decimal(12, 2)
+  lowBalance    Decimal    @db.Decimal(12, 2)
+  highBalance   Decimal    @db.Decimal(12, 2)
+  maxDDPercent  Decimal    @db.Decimal(5, 2)
+  consumedPct   Decimal    @db.Decimal(5, 2)
+  isActive      Boolean    @default(true)
+  startedAt     DateTime
+  closedAt      DateTime?
+
+  @@index([accountId, periodType, isActive])
+  @@index([accountId, startedAt])
+}
+
+enum PeriodType {
+  DAILY
+  WEEKLY
+  MONTHLY
+  TRAILING
+}
+
+model Simulation {
+  id            String          @id @default(cuid())
+  userId        String
+  user          User            @relation(fields: [userId], references: [id], onDelete: Cascade)
+  accountId     String?
+  account       Account?        @relation(fields: [accountId], references: [id], onDelete: SetNull)
+  kind          SimulationKind
+  inputs        Json?
+  outputs       Json?
+  paths         Json?
+  config        Json?
+  originalPnL   Decimal?        @db.Decimal(18, 2)
+  simulatedPnL  Decimal?        @db.Decimal(18, 2)
+  deltaPnL      Decimal?        @db.Decimal(18, 2)
+  originalDD    Float?
+  simulatedDD   Float?
+  createdAt     DateTime        @default(now())
+
+  @@index([userId, createdAt])
+  @@index([accountId, createdAt])
+  @@index([kind, createdAt])
+}
+
+enum SimulationKind {
+  MONTE_CARLO_ROR
+  COMPOUND_PROJECTION
+  RISK_BACKTEST
+  KELLY_OPTIMAL
+  WHAT_IF
+}
+
+model DailyEquity {
+  id           String   @id @default(cuid())
+  userId       String
+  user         User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  accountId    String?
+  date         DateTime @db.Date
+  balance      Decimal  @db.Decimal(18, 2)
+  equity       Decimal  @db.Decimal(18, 2)
+  drawdownPct  Float
+  drawdownDur  Int
+  rTotal       Float
+  tradeCount   Int
+
+  @@unique([userId, accountId, date])
+  @@index([userId, date])
+  @@index([userId, accountId, date])
+}
+
+model BehavioralEvent {
+  id          String         @id @default(cuid())
+  userId      String
+  user        User           @relation(fields: [userId], references: [id], onDelete: Cascade)
+  tradeId     String?
+  type        BehavioralType
+  severity    Int
+  costEst     Decimal        @db.Decimal(12, 2)
+  detectedAt  DateTime
+  explanation String         @db.Text
+
+  @@index([userId, detectedAt])
+  @@index([userId, type])
+  @@index([tradeId])
+}
+
+enum BehavioralType {
+  REVENGE_TRADE
+  OVERTRADE
+  FOMO_ENTRY
+  HOPE_TRADE
+  REVENGE_AFTER_WIN
+  SIZE_CREEP
+  SESSION_DRIFT
+  FREQUENCY_CREEP
+  POST_LOSS_AGGRESSION
+}
+
+model SetupStat {
+  id              String   @id @default(cuid())
+  userId          String
+  user            User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  setupTag        String
+  windowStart     DateTime
+  windowEnd       DateTime
+  sampleSize      Int
+  winRate         Float
+  expectancyR     Float
+  profitFactor    Float
+  baselineWinRate Float
+  decayFlag       Boolean
+  decayPValue     Float?
+  regimeMatrix    Json?
+
+  @@index([userId, setupTag, windowEnd])
+}
+
+model MarketRegime {
+  id       String   @id @default(cuid())
+  userId   String
+  user     User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  pair     String
+  date     DateTime @db.Date
+  regime   Regime
+  features Json
+
+  @@unique([userId, pair, date])
+  @@index([userId, date])
+}
+
+enum Regime {
+  TREND_UP
+  TREND_DOWN
+  RANGE_TIGHT
+  VOLATILE_EXPANSION
+}
+
+model AsymmetryScore {
+  id         String   @id @default(cuid())
+  userId     String
+  user       User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  date       DateTime @db.Date
+  score      Int
+  components Json
+
+  @@unique([userId, date])
+  @@index([userId, date])
+}
+
+model Setup {
+  id              String              @id @default(cuid())
+  userId          String
+  user            User                @relation(fields: [userId], references: [id], onDelete: Cascade)
+  name            String
+  description     String?             @db.Text
+  market          String
+  session         String?
+  htfTimeframe    String?
+  ltfTimeframe    String?
+  rrTarget        Float?
+  status          SetupStatus         @default(ACTIVE)
+  retiredReason   String?
+  retiredAt       DateTime?
+  currentVersion  Int                 @default(1)
+  createdAt       DateTime            @default(now())
+  updatedAt       DateTime            @updatedAt
+
+  rules       SetupRule[]
+  checklist   ChecklistItem[]
+  versions    SetupVersion[]
+  examples    ExampleChart[]
+  performance SetupPerformance[]
+  adherence   AdherenceRecord[]
+  trades      Trade[]
+  notes       SetupNote[]
+  tags        SetupTag[]            @relation("SetupToTags")
+
+  @@index([userId, status])
+  @@index([userId, market])
+}
+
+enum SetupStatus {
+  ACTIVE
+  WATCHLIST
+  RETIRED
+}
+
+model SetupRule {
+  id        String       @id @default(cuid())
+  setupId   String
+  setup     Setup        @relation(fields: [setupId], references: [id], onDelete: Cascade)
+  category  RuleCategory
+  order     Int
+  field     String
+  operator  String
+  value     Json
+  humanText String       @db.Text
+  required  Boolean      @default(true)
+  weight    Int          @default(1)
+  versionId String?
+
+  @@index([setupId, category, order])
+}
+
+enum RuleCategory {
+  HTF
+  LTF
+  ENTRY
+  SL
+  TP
+  CONTEXT
+}
+
+model ChecklistItem {
+  id         String         @id @default(cuid())
+  setupId    String
+  setup      Setup          @relation(fields: [setupId], references: [id], onDelete: Cascade)
+  order      Int
+  text       String
+  type       ChecklistType
+  weight     Int            @default(1)
+  required   Boolean        @default(true)
+  groupLabel String?
+  versionId  String?
+
+  @@index([setupId, order])
+}
+
+enum ChecklistType {
+  YES_NO
+  SCALE_1_5
+  NOTE
+}
+
+model SetupVersion {
+  id         String   @id @default(cuid())
+  setupId    String
+  setup      Setup    @relation(fields: [setupId], references: [id], onDelete: Cascade)
+  version    Int
+  snapshot   Json
+  changeNote String?
+  createdAt  DateTime @default(now())
+
+  @@unique([setupId, version])
+}
+
+model AdherenceRecord {
+  id             String   @id @default(cuid())
+  tradeId        String   @unique
+  trade          Trade    @relation(fields: [tradeId], references: [id], onDelete: Cascade)
+  setupId        String
+  setup          Setup    @relation(fields: [setupId], references: [id], onDelete: Cascade)
+  versionId      String
+  totalWeight    Int
+  passedWeight   Int
+  score          Float
+  violations     Json
+  devilsAdvocate Json?
+  createdAt      DateTime @default(now())
+
+  @@index([setupId, createdAt])
+}
+
+model SetupPerformance {
+  id           String             @id @default(cuid())
+  setupId      String
+  setup        Setup              @relation(fields: [setupId], references: [id], onDelete: Cascade)
+  window       PerformanceWindow
+  trades       Int
+  wins         Int
+  losses       Int
+  winRate      Float
+  avgR         Float
+  profitFactor Float
+  expectancy   Float
+  maxDrawdown  Float
+  adherenceAvg Float
+  driftScore   Float?
+  driftState   DriftState?
+  updatedAt    DateTime           @updatedAt
+
+  @@unique([setupId, window])
+}
+
+enum PerformanceWindow {
+  LAST_30
+  LAST_90
+  LAST_180
+  ALL
+  BASELINE
+}
+
+enum DriftState {
+  HEALTHY
+  DRIFTING
+  BROKEN
+}
+
+model ExampleChart {
+  id      String   @id @default(cuid())
+  setupId String
+  setup   Setup    @relation(fields: [setupId], references: [id], onDelete: Cascade)
+  chartId String
+  outcome String
+  grade   String?
+  notes   String?
+  takenAt DateTime
+
+  @@index([setupId, takenAt])
+}
+
+model SetupTag {
+  id     String  @id @default(cuid())
+  userId String
+  user   User    @relation(fields: [userId], references: [id], onDelete: Cascade)
+  name   String
+  color  String
+  setups Setup[] @relation("SetupToTags")
+
+  @@unique([userId, name])
+  @@index([userId])
+}
+
+model SetupTemplate {
+  id              String   @id @default(cuid())
+  name            String
+  category        String
+  description     String?
+  defaultRules    Json
+  defaultChecklist Json
+  isPublic        Boolean  @default(true)
+  createdAt       DateTime @default(now())
+
+  @@index([category, isPublic])
+}
+
+model SetupNote {
+  id        String   @id @default(cuid())
+  setupId   String
+  setup     Setup    @relation(fields: [setupId], references: [id], onDelete: Cascade)
+  userId    String
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  body      String   @db.Text
+  createdAt DateTime @default(now())
+
+  @@index([setupId, createdAt])
+}
+
+model Conversation {
+  id              String        @id @default(cuid())
+  userId          String
+  user            User          @relation(fields: [userId], references: [id], onDelete: Cascade)
+  title           String
+  tone            Tone          @default(MENTOR)
+  mode            Mode          @default(CHAT)
+  pinned          Boolean       @default(false)
+  contextSnapshot Json?
+  messages        ChatMessage[]
+  createdAt       DateTime      @default(now())
+  updatedAt       DateTime      @updatedAt
+
+  @@index([userId, updatedAt])
+  @@index([userId, pinned])
+}
+
+enum Tone {
+  MENTOR
+  DRILL_SERGEANT
+  THERAPIST
+  PEER
+}
+
+enum Mode {
+  CHAT
+  GRADING
+  DEVILS_ADVOCATE
+  REVIEW
+  REPLAY
+  FORENSICS
+}
+
+model ChatMessage {
+  id             String       @id @default(cuid())
+  conversationId String
+  conversation   Conversation @relation(fields: [conversationId], references: [id], onDelete: Cascade)
+  role           MessageRole
+  content        String       @db.Text
+  attachments    Json?
+  citations      Json?
+  toolCalls      Json?
+  tokensUsed     Int?
+  latencyMs      Int?
+  createdAt      DateTime     @default(now())
+
+  @@index([conversationId, createdAt])
+}
+
+enum MessageRole {
+  USER
+  ASSISTANT
+  SYSTEM
+  TOOL
+}
+
+model TradeGrade {
+  id             String   @id @default(cuid())
+  userId         String
+  user           User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  tradeId        String   @unique
+  trade          Trade    @relation(fields: [tradeId], references: [id], onDelete: Cascade)
+  overallScore   Int
+  planScore      Int
+  rrScore        Int
+  emotionScore   Int
+  executionScore Int
+  rationale      String   @db.Text
+  deductions     Json
+  strengths      Json
+  createdAt      DateTime @default(now())
+
+  @@index([userId, createdAt])
+}
+
+model AIReview {
+  id         String      @id @default(cuid())
+  userId     String
+  user       User        @relation(fields: [userId], references: [id], onDelete: Cascade)
+  period     String
+  type       ReviewType
+  content    String      @db.Text
+  focusAreas Json
+  metrics    Json
+  createdAt  DateTime    @default(now())
+
+  @@index([userId, period])
+  @@index([userId, type, createdAt])
+}
+
+enum ReviewType {
+  WEEKLY
+  MONTHLY
+  CUSTOM
+}
+
+model CoachingPlan {
+  id        String   @id @default(cuid())
+  userId    String
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  weekOf    DateTime
+  focusArea String
+  actions   Json
+  review    String?  @db.Text
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([userId, weekOf])
+}
+
+model AIPattern {
+  id          String        @id @default(cuid())
+  userId      String
+  user        User          @relation(fields: [userId], references: [id], onDelete: Cascade)
+  title       String
+  description String        @db.Text
+  confidence  Float
+  evidence    Json
+  status      PatternStatus @default(NEW)
+  createdAt   DateTime      @default(now())
+
+  @@index([userId, createdAt])
+  @@index([userId, status])
+}
+
+enum PatternStatus {
+  NEW
+  ACKNOWLEDGED
+  DISMISSED
+  ACTIONED
+}
+
+model SystemPrompt {
+  id        String   @id @default(cuid())
+  key       String   @unique
+  version   Int
+  body      String   @db.Text
+  active    Boolean  @default(true)
+  createdAt DateTime @default(now())
+
+  @@index([key, active])
+}
+
+model Goal {
+  id              String      @id @default(cuid())
+  userId          String
+  user            User        @relation(fields: [userId], references: [id], onDelete: Cascade)
+  title           String
+  description     String?     @db.Text
+  type            GoalType
+  target          Decimal?    @db.Decimal(18, 4)
+  unit            String?
+  frequency       Frequency
+  category        GoalCategory
+  isAiSuggested   Boolean     @default(false)
+  isActive        Boolean     @default(true)
+  startDate       DateTime
+  endDate         DateTime?
+  successCriteria String?     @db.Text
+  color           String      @default("#10B981")
+  icon            String?
+  createdAt       DateTime    @default(now())
+  updatedAt       DateTime    @updatedAt
+
+  habitLogs HabitLog[]
+  streaks   Streak[]
+
+  @@index([userId, isActive])
+  @@index([userId, category])
+}
+
+enum GoalType {
+  BOOLEAN
+  COUNT
+  DURATION
+  VALUE
+}
+
+enum Frequency {
+  DAILY
+  WEEKLY
+  MONTHLY
+}
+
+enum GoalCategory {
+  PROCESS
+  ANTI_BAD_HABIT
+  MILESTONE
+  CUSTOM
+}
+
+model HabitLog {
+  id          String   @id @default(cuid())
+  goalId      String
+  goal        Goal     @relation(fields: [goalId], references: [id], onDelete: Cascade)
+  userId      String
+  user        User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  date        DateTime @db.Date
+  value       Decimal? @db.Decimal(18, 4)
+  completed   Boolean
+  isFreezeDay Boolean  @default(false)
+  notes       String?
+  createdAt   DateTime @default(now())
+
+  @@unique([goalId, date])
+  @@index([userId, date])
+}
+
+model Milestone {
+  id               String    @id @default(cuid())
+  userId           String
+  user             User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  balanceTarget    Decimal   @db.Decimal(18, 2)
+  label            String
+  processGate      Json
+  isUnlocked       Boolean   @default(false)
+  unlockedAt       DateTime?
+  shareableCardUrl String?
+  createdAt        DateTime  @default(now())
+
+  @@index([userId, isUnlocked])
+}
+
+model Streak {
+  id               String    @id @default(cuid())
+  userId           String
+  user             User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  goalId           String?
+  goal             Goal?     @relation(fields: [goalId], references: [id], onDelete: SetNull)
+  currentLength    Int       @default(0)
+  longestLength    Int       @default(0)
+  lastCompletedAt  DateTime?
+  freezesAvailable Int       @default(0)
+  freezesUsed      Int       @default(0)
+  freezeMonth      String?
+  updatedAt        DateTime  @updatedAt
+
+  @@unique([userId, goalId])
+  @@index([userId])
+}
+
+model DailyRitual {
+  id             String     @id @default(cuid())
+  userId         String
+  user           User       @relation(fields: [userId], references: [id], onDelete: Cascade)
+  accountId      String?
+  account        Account?   @relation(fields: [accountId], references: [id], onDelete: SetNull)
+  date           DateTime   @db.Date
+  ritualType     RitualType
+  sleepHours     Float?
+  marketBias     String?
+  maxTrades      Int?
+  maxRiskPct     Float?
+  isNoTradeDay   Boolean    @default(false)
+  emotionScore   Int?
+  gratitude      String?
+  tomorrowFocus  String?
+  affirmation    String?
+  stepsCompleted Json?
+  completedAt    DateTime?
+
+  @@unique([userId, accountId, date, ritualType])
+  @@index([userId, date])
+}
+
+enum RitualType {
+  MORNING
+  EVENING
+}
+
+model WeeklyReview {
+  id            String   @id @default(cuid())
+  userId        String
+  user          User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  weekStartDate DateTime @db.Date
+  wentWell      String?  @db.Text
+  brokeProcess  String?  @db.Text
+  adjustment    String?  @db.Text
+  gratitude     String?  @db.Text
+  weekRating    Int?
+  createdAt     DateTime @default(now())
+
+  @@unique([userId, weekStartDate])
+  @@index([userId, weekStartDate])
+}
+
+model PersonalRecord {
+  id         String   @id @default(cuid())
+  userId     String
+  user       User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  type       String
+  value      Float
+  metadata   Json?
+  achievedAt DateTime @default(now())
+
+  @@index([userId, type])
+}
+
+model Report {
+  id             String            @id @default(cuid())
+  userId         String
+  user           User              @relation(fields: [userId], references: [id], onDelete: Cascade)
+  type           ReportType
+  templateId     String?
+  template       ReportTemplate?   @relation(fields: [templateId], references: [id], onDelete: SetNull)
+  dateRangeStart DateTime
+  dateRangeEnd   DateTime
+  sections       Json
+  branding       Json?
+  filters        Json?
+  status         ReportStatus
+  pdfUrl         String?
+  fileSizeKb     Int?
+  generatedAt    DateTime?
+  createdAt      DateTime          @default(now())
+
+  sharedCards     SharedCard[]
+  emailDeliveries EmailDelivery[]
+
+  @@index([userId, createdAt])
+  @@index([userId, type, createdAt])
+  @@index([status])
+}
+
+enum ReportType {
+  DAILY
+  WEEKLY
+  MONTHLY
+  YEARLY
+  CUSTOM
+}
+
+enum ReportStatus {
+  PENDING
+  GENERATING
+  READY
+  FAILED
+}
+
+model ReportTemplate {
+  id        String    @id @default(cuid())
+  userId    String
+  user      User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  name      String
+  type      ReportType
+  sections  Json
+  branding  Json?
+  filters   Json?
+  isDefault Boolean   @default(false)
+  createdAt DateTime  @default(now())
+
+  reports Report[]
+
+  @@index([userId, type])
+}
+
+model ScheduledReport {
+  id           String    @id @default(cuid())
+  userId       String
+  user         User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  templateId   String
+  cadence      Cadence
+  dayOfWeek    Int?
+  dayOfMonth   Int?
+  hour         Int
+  timezone     String
+  emailEnabled Boolean   @default(true)
+  active       Boolean   @default(true)
+  lastRunAt    DateTime?
+  nextRunAt    DateTime?
+  createdAt    DateTime  @default(now())
+
+  @@index([userId, active])
+  @@index([nextRunAt, active])
+}
+
+enum Cadence {
+  DAILY
+  WEEKLY
+  MONTHLY
+  YEARLY
+}
+
+model SharedCard {
+  id         String     @id @default(cuid())
+  reportId   String
+  report     Report     @relation(fields: [reportId], references: [id], onDelete: Cascade)
+  statKey    String
+  statValue  String
+  imageUrl   String
+  format     CardFormat
+  shareCount Int        @default(0)
+  createdAt  DateTime   @default(now())
+
+  @@index([reportId])
+}
+
+enum CardFormat {
+  IG_SQUARE
+  TWITTER
+  STORY
+}
+
+model EmailDelivery {
+  id         String         @id @default(cuid())
+  reportId   String
+  report     Report         @relation(fields: [reportId], references: [id], onDelete: Cascade)
+  recipient  String
+  subject    String
+  status     DeliveryStatus
+  providerId String?
+  sentAt     DateTime?
+  openedAt   DateTime?
+  clickedAt  DateTime?
+  createdAt  DateTime       @default(now())
+
+  @@index([reportId])
+  @@index([status])
+}
+
+enum DeliveryStatus {
+  QUEUED
+  SENT
+  BOUNCED
+  FAILED
+}
+
+model PublicProfile {
+  id                String   @id @default(cuid())
+  userId            String   @unique
+  user              User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  handle            String   @unique
+  displayName       String
+  bio               String?
+  showDollarAmounts Boolean  @default(false)
+  isPublic          Boolean  @default(false)
+  wrappedSlug       String?  @unique
+  createdAt         DateTime @default(now())
+  updatedAt         DateTime @updatedAt
+}
+
+model MorningBrief {
+  id           String    @id @default(cuid())
+  userId       String
+  user         User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  accountId    String
+  account      Account   @relation(fields: [accountId], references: [id], onDelete: Cascade)
+  date         DateTime  @db.Date
+  verdict      String
+  bodyMarkdown String    @db.Text
+  setupsJson   Json
+  generatedAt  DateTime  @default(now())
+  readAt       DateTime?
+
+  @@unique([accountId, date])
+  @@index([userId, date])
+}
+
+model TiltState {
+  id                 String   @id @default(cuid())
+  userId             String
+  user               User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  accountId          String
+  account            Account  @relation(fields: [accountId], references: [id], onDelete: Cascade)
+  computedAt         DateTime @default(now())
+  revengeTendency    Float
+  sizeCreepPct       Float
+  frequencyCreepPct  Float
+  postLossAggression Float
+  overallScore       Int
+
+  @@index([userId, computedAt])
+  @@index([accountId, computedAt])
+}
+
+model JournalEntry {
+  id         String   @id @default(cuid())
+  userId     String
+  user       User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  date       DateTime @db.Date
+  moodScore  Int?
+  sleepHours Float?
+  content    String   @db.Text
+  tags       String[]
+  createdAt  DateTime @default(now())
+
+  @@index([userId, date])
+}
+
+model Notification {
+  id        String    @id @default(cuid())
+  userId    String
+  user      User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  type      String
+  title     String
+  body      String    @db.Text
+  data      Json?
+  readAt    DateTime?
+  createdAt DateTime  @default(now())
+
+  @@index([userId, createdAt])
+  @@index([userId, readAt])
+}
+
+enum Pair {
+  XAUUSD
+  EURUSD
+  GBPUSD
+  USDJPY
+  AUDUSD
+  USDCAD
+  NZDUSD
+  EURJPY
+  GBPJPY
+  OTHER
+}
+
+enum Direction {
+  LONG
+  SHORT
+}
+
+enum Session {
+  ASIA
+  LONDON
+  NY
+  OVERLAP
+  OTHER
+}
+
+enum Bias {
+  BULLISH
+  BEARISH
+  NEUTRAL
+}
+
+enum ExitReason {
+  TP_HIT
+  SL_HIT
+  MANUAL
+  TIME_BASED
+  TRAILED
+  BE
+}
+
+enum Emotion {
+  CALM
+  FOCUSED
+  CONFIDENT
+  FOMO
+  ANXIOUS
+  REVENGE
+  BORED
+  EUPHORIC
+  DISAPPOINTED
+  NEUTRAL
+}
+
+enum TradeStatus {
+  OPEN
+  CLOSED
+  CANCELLED
+}
+
+enum LetterGrade {
+  A_PLUS
+  A
+  B
+  C
+  D
+  F
+}
