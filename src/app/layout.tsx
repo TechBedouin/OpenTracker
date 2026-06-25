@@ -19,7 +19,7 @@ const plexMono = IBM_Plex_Mono({
   display: "swap",
 });
 
-const APP_NAME = "Edge";
+const APP_NAME = "OpenTracker";
 const APP_DESCRIPTION =
   "The operating system for a trader's career. Premium journal, performance analytics, and AI coaching for forex traders.";
 

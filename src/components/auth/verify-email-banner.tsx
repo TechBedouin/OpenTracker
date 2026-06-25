@@ -36,7 +36,7 @@ export function VerifyEmailBanner({ email }: VerifyEmailBannerProps) {
         <p className="text-muted-foreground">
           We sent a verification link to{" "}
           <span className="font-medium text-foreground">{email}</span>. Confirm it
-          to unlock every Edge feature.
+          to unlock every OpenTracker feature.
         </p>
         <button
           type="button"

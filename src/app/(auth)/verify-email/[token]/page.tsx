@@ -7,8 +7,8 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 
 export const metadata: Metadata = {
-  title: "Verifying email — Edge",
-  description: "Verifying your Edge account email.",
+  title: "Verifying email — OpenTracker",
+  description: "Verifying your OpenTracker account email.",
 };
 
 interface PageProps {
@@ -55,7 +55,7 @@ export default async function VerifyEmailTokenPage({ params }: PageProps) {
         </CardTitle>
         <CardDescription>
           {isSuccess
-            ? "Your email is confirmed. You can now use every Edge feature."
+            ? "Your email is confirmed. You can now use every OpenTracker feature."
             : outcome === "expired"
               ? "This verification link has expired. Request a new one below."
               : "This verification link is invalid. Request a new one below."}

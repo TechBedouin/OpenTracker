@@ -58,7 +58,7 @@ export default async function DashboardPage() {
             {formatGreeting()}, {firstName}
           </h1>
           <p className="text-sm text-muted-foreground">
-            Here&apos;s your trading cockpit. Edge will be in shape by Week 2.
+            Here&apos;s your trading cockpit. OpenTracker will be in shape by Week 2.
           </p>
         </div>
         <div className="flex items-center gap-2">
@@ -82,7 +82,7 @@ export default async function DashboardPage() {
         <CardHeader>
           <CardTitle>Add your first trade</CardTitle>
           <CardDescription>
-            Edge learns from your data. The more honest you are with the
+            OpenTracker learns from your data. The more honest you are with the
             &quot;why&quot; field, the sharper the AI Coach becomes.
           </CardDescription>
         </CardHeader>
@@ -133,7 +133,7 @@ export default async function DashboardPage() {
           </CardHeader>
           <CardContent className="space-y-3 text-sm text-muted-foreground">
             <p>Pre-market routine, process score, and one priority setup.</p>
-            <p>Edge will preload these once the data agents ship.</p>
+            <p>OpenTracker will preload these once the data agents ship.</p>
           </CardContent>
         </Card>
       </section>

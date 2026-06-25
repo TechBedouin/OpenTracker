@@ -5,7 +5,7 @@ import { randomBytes } from "node:crypto";
 
 import { prisma } from "@/lib/db";
 
-const ISSUER = "Edge";
+const ISSUER = "OpenTracker";
 const BACKUP_CODE_COUNT = 10;
 const BACKUP_CODE_LENGTH = 8;
 const TOTP_WINDOW = 1;

@@ -6,7 +6,7 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/com
 import { TwoFactorSetup } from "@/components/auth/two-factor-setup";
 
 export const metadata: Metadata = {
-  title: "Account — Edge",
+  title: "Account — OpenTracker",
   description: "Account settings.",
 };
 

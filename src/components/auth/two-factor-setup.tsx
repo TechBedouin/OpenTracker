@@ -89,7 +89,7 @@ export function TwoFactorSetup({ onComplete }: TwoFactorSetupProps) {
 
   const downloadCodes = () => {
     const blob = new Blob(
-      [`Edge backup codes — keep these safe\n\n${backupCodes.join("\n")}\n`],
+      [`OpenTracker backup codes — keep these safe\n\n${backupCodes.join("\n")}\n`],
       { type: "text/plain" }
     );
     const url = URL.createObjectURL(blob);

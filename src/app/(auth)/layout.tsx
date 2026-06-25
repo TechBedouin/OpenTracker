@@ -39,7 +39,7 @@ export default function AuthLayout({
         <Link
           href="/"
           className="mb-8 flex items-center justify-center gap-2 text-sm font-semibold tracking-wide"
-          aria-label="Edge home"
+          aria-label="OpenTracker home"
         >
           <span
             className="inline-flex h-8 w-8 items-center justify-center rounded-lg"
@@ -51,7 +51,7 @@ export default function AuthLayout({
           >
             <span className="text-sm font-bold text-white">E</span>
           </span>
-          <span className="text-base font-semibold text-foreground">Edge</span>
+          <span className="text-base font-semibold text-foreground">OpenTracker</span>
         </Link>
         {children}
       </div>

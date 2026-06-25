@@ -5,8 +5,8 @@ import { ResetPasswordForm } from "@/components/auth/reset-password-form";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 
 export const metadata: Metadata = {
-  title: "Set new password — Edge",
-  description: "Set a new password for your Edge account.",
+  title: "Set new password — OpenTracker",
+  description: "Set a new password for your OpenTracker account.",
 };
 
 interface PageProps {

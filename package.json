@@ -1,8 +1,8 @@
 {
-  "name": "edge",
+  "name": "opentracker",
   "version": "0.1.0",
   "private": true,
-  "description": "Edge — premium trader's journal, performance analytics, and AI coaching platform.",
+  "description": "OpenTracker (OTT) — open-source trader's journal, performance analytics, and AI coaching platform.",
   "scripts": {
     "dev": "next dev",
     "build": "prisma generate && next build",
@@ -44,8 +44,10 @@
     "@radix-ui/react-tooltip": "1.1.6",
     "@tanstack/react-query": "5.62.7",
     "@tanstack/react-query-devtools": "5.62.7",
+    "@types/canvas-confetti": "1.6.2",
     "@types/papaparse": "5.3.14",
     "bcryptjs": "2.4.3",
+    "canvas-confetti": "1.9.3",
     "class-variance-authority": "0.7.1",
     "clsx": "2.1.1",
     "cmdk": "1.0.4",

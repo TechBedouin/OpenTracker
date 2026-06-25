@@ -7,8 +7,8 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/com
 import { Separator } from "@/components/ui/separator";
 
 export const metadata: Metadata = {
-  title: "Sign in — Edge",
-  description: "Sign in to your Edge trading journal.",
+  title: "Sign in — OpenTracker",
+  description: "Sign in to your OpenTracker trading journal.",
 };
 
 export default function SignInPage() {

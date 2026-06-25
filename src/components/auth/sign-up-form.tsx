@@ -164,7 +164,7 @@ export function SignUpForm() {
                 </FormControl>
                 <span>
                   I agree to the Terms of Service and Privacy Policy. I
-                  understand Edge is a journaling tool, not financial advice.
+                  understand OpenTracker is a journaling tool, not financial advice.
                 </span>
               </label>
               <FormMessage />

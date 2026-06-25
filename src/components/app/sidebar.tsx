@@ -48,7 +48,7 @@ export async function Sidebar() {
         >
           E
         </span>
-        <span className="text-sm font-semibold tracking-wide">Edge</span>
+        <span className="text-sm font-semibold tracking-wide">OpenTracker</span>
       </div>
 
       <div className="border-b border-border/60 p-3">

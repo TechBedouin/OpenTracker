@@ -10,7 +10,7 @@ import { Button } from "@/components/ui/button";
 import { AccountSettingsForm } from "@/components/accounts/account-settings-form";
 
 export const metadata: Metadata = {
-  title: "Account settings — Edge",
+  title: "Account settings — OpenTracker",
   description: "Edit account details, status, and balance.",
 };
 

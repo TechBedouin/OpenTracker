@@ -94,7 +94,7 @@ export function ChatMessage({
         >
           {isAssistant ? (
             <span>
-              Edge Coach{tone ? ` · ${COACH_TONE_LABELS[tone]}` : ""}
+              OTT Coach{tone ? ` · ${COACH_TONE_LABELS[tone]}` : ""}
             </span>
           ) : isUser ? (
             <span>You</span>

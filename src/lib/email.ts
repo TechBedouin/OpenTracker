@@ -17,7 +17,7 @@ export interface EmailResult {
 }
 
 const RESEND_API_URL = "https://api.resend.com/emails";
-const FROM_ADDRESS = "Edge <noreply@edge.app>";
+const FROM_ADDRESS = "OpenTracker <noreply@opentracker.app>";
 
 function escapeHtml(input: string): string {
   return input
@@ -34,7 +34,7 @@ function shell(content: string, preview: string): string {
 <head>
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1" />
-<title>Edge</title>
+<title>OpenTracker</title>
 </head>
 <body style="margin:0;padding:0;background:#0a0a0c;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Oxygen,Ubuntu,Cantarell,sans-serif;color:#e7e7ea;">
 <span style="display:none;max-height:0;overflow:hidden;">${escapeHtml(preview)}</span>
@@ -42,10 +42,10 @@ function shell(content: string, preview: string): string {
 <tr><td align="center">
 <table role="presentation" cellpadding="0" cellspacing="0" border="0" width="560" style="max-width:560px;background:#131316;border:1px solid #1f1f25;border-radius:16px;padding:40px;">
 <tr><td>
-<div style="font-size:13px;letter-spacing:0.18em;text-transform:uppercase;color:#6b6b75;margin-bottom:24px;">Edge</div>
+<div style="font-size:13px;letter-spacing:0.18em;text-transform:uppercase;color:#6b6b75;margin-bottom:24px;">OpenTracker</div>
 ${content}
 <div style="margin-top:32px;padding-top:24px;border-top:1px solid #1f1f25;font-size:12px;color:#6b6b75;line-height:1.6;">
-You are receiving this because you have an Edge account. If this wasn't you, you can safely ignore this email.
+You are receiving this because you have an OpenTracker account. If this wasn't you, you can safely ignore this email.
 </div>
 </td></tr>
 </table>
@@ -79,15 +79,15 @@ export function verificationEmail(params: {
   const html = shell(
     `${heading("Verify your email")}
 ${paragraph(greeting)}
-${paragraph("Welcome to Edge. Confirm your email to unlock your trading journal, risk engine, and AI coach.")}
+${paragraph("Welcome to OpenTracker. Confirm your email to unlock your trading journal, risk engine, and AI coach.")}
 ${primaryButton(params.url, "Verify email")}`,
-    "Welcome to Edge. Confirm your email to unlock your trading journal, risk engine, and AI coach."
+    "Welcome to OpenTracker. Confirm your email to unlock your trading journal, risk engine, and AI coach."
   );
   return {
     to: "",
-    subject: "Verify your Edge email",
+    subject: "Verify your OpenTracker email",
     html,
-    text: `${greeting}\n\nWelcome to Edge. Confirm your email by visiting:\n${params.url}`,
+    text: `${greeting}\n\nWelcome to OpenTracker. Confirm your email by visiting:\n${params.url}`,
   };
 }
 
@@ -99,16 +99,16 @@ export function passwordResetEmail(params: {
   const html = shell(
     `${heading("Reset your password")}
 ${paragraph(greeting)}
-${paragraph("We received a request to reset your Edge password. The link below expires in 1 hour.")}
+${paragraph("We received a request to reset your OpenTracker password. The link below expires in 1 hour.")}
 ${primaryButton(params.url, "Reset password")}
 ${paragraph("If you didn't request this, you can safely ignore this email. Your password will stay the same.")}`,
-    "Reset your Edge password. The link expires in 1 hour."
+    "Reset your OpenTracker password. The link expires in 1 hour."
   );
   return {
     to: "",
-    subject: "Reset your Edge password",
+    subject: "Reset your OpenTracker password",
     html,
-    text: `${greeting}\n\nReset your Edge password by visiting:\n${params.url}\n\nThis link expires in 1 hour. If you didn't request this, ignore this email.`,
+    text: `${greeting}\n\nReset your OpenTracker password by visiting:\n${params.url}\n\nThis link expires in 1 hour. If you didn't request this, ignore this email.`,
   };
 }
 
@@ -119,15 +119,15 @@ export function twoFactorEnabledEmail(params: {
   const html = shell(
     `${heading("Two-factor authentication is on")}
 ${paragraph(greeting)}
-${paragraph("Two-factor authentication is now active on your Edge account. You'll need your authenticator app whenever you sign in.")}
+${paragraph("Two-factor authentication is now active on your OpenTracker account. You'll need your authenticator app whenever you sign in.")}
 ${paragraph("We've also given you 10 backup codes. Keep them somewhere safe — each one can only be used once.")}`,
-    "Two-factor authentication is now active on your Edge account."
+    "Two-factor authentication is now active on your OpenTracker account."
   );
   return {
     to: "",
     subject: "Two-factor authentication enabled",
     html,
-    text: `${greeting}\n\nTwo-factor authentication is now active on your Edge account. Use backup codes if you lose access to your authenticator app.`,
+    text: `${greeting}\n\nTwo-factor authentication is now active on your OpenTracker account. Use backup codes if you lose access to your authenticator app.`,
   };
 }
 

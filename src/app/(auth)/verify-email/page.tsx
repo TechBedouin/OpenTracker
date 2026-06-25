@@ -5,8 +5,8 @@ import { Mail } from "lucide-react";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 
 export const metadata: Metadata = {
-  title: "Check your email — Edge",
-  description: "Verify your Edge account email.",
+  title: "Check your email — OpenTracker",
+  description: "Verify your OpenTracker account email.",
 };
 
 export default function VerifyEmailPage() {

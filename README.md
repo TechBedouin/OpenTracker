@@ -1,151 +1,146 @@
-# Edge — Premium Trader's Journal & AI Coach
+# OpenTracker (OTT)
 
-The operating system for a trader's career. Built for solo retail forex traders (XAUUSD, EURUSD, major pairs) with accounts $300-$10K. Combines a Bloomberg-grade analytics terminal, Apple-grade emotional wellness, and an AI co-founder that knows your entire trading history.
+**Open Trader Tracker** — an open-source trader's journal, performance analytics, and AI coaching platform. Built by traders, for traders. MIT licensed. Own your data.
 
-> **Status:** Week 1 / Phase 1 complete. Foundation, design system, auth, and database schema shipped. Vertical slice #1 (Trade Log + Risk + Mind State) is the next milestone.
+> **Status:** Beta. Weeks 1-3 complete. 280+ files, ~50,000 LOC. Build passing.
+
+## Why OpenTracker?
+
+Every trading journal wants your $29/month forever. They lock your data. They decide what features you get. They don't have a tilt detector that actually stops you from revenge trading.
+
+OpenTracker is different:
+
+- **Open source.** Your data is yours. Self-host or use our hosted version. Fork it, modify it, own it.
+- **Tilt Detector.** The only journal that will lock you out of trading with a 60-second breathing exercise when you're tilted.
+- **Behavior Tax.** Shows you the exact dollar amount your bad habits cost you this month.
+- **Devil's Advocate AI.** Before you take a trade, the AI argues AGAINST it using your own past losses as evidence.
+- **Prop Firm Compliance.** Pre-loaded rules for FTMO, The5ers, Topstep, FundedNext. Real-time violation alerts.
+- **Process over P&L.** Adherence Score tracks whether you followed your rules — not whether you made money. A losing trade that followed rules is celebrated more than a winning trade that broke them.
+- **Pluggable AI.** Use OpenAI, Anthropic, OpenRouter, Gemini, local Ollama, or your own key. No vendor lock-in.
 
 ## Tech Stack
 
 - **Framework:** Next.js 14 (App Router) + TypeScript strict
 - **UI:** React 18 + Shadcn/ui + TailwindCSS + Framer Motion
-- **DB:** Prisma + Supabase Postgres (with pgvector for future semantic search)
+- **DB:** Prisma + Supabase Postgres (with pgvector for semantic search)
 - **Auth:** NextAuth.js v5 (email/password + OAuth + 2FA TOTP)
 - **AI:** Pluggable provider (OpenAI / Anthropic / OpenRouter / Gemini / Ollama / Mock)
 - **Charts:** Recharts + D3.js
-- **Storage:** Cloudflare R2 (S3-compatible, zero egress)
+- **Storage:** Cloudflare R2 (S3-compatible)
 - **Email:** Resend
 - **Deploy:** Vercel
 
 ## Quick Start
 
-### 1. Install dependencies
+### 1. Clone and install
 
-```powershell
-cd C:\Users\insar\trading\app
+```bash
+git clone https://github.com/YOUR_USERNAME/opentracker.git
+cd opentracker/app
 npm install
 ```
 
-### 2. Set up the database
+### 2. Set up Supabase (free)
 
-1. Create a free project at [supabase.com](https://supabase.com)
-2. Go to **Project Settings → Database**
-3. Copy **Connection string (pooler)** → `DATABASE_URL`
-4. Copy **Direct connection string** → `DIRECT_URL`
-5. In Supabase SQL Editor, run: `CREATE EXTENSION IF NOT EXISTS vector;` (and `pgcrypto`, `pg_trgm` — these are usually pre-enabled)
+1. Create a project at [supabase.com](https://supabase.com)
+2. Go to **SQL Editor** and run:
+   ```sql
+   CREATE EXTENSION IF NOT EXISTS pgcrypto;
+   CREATE EXTENSION IF NOT EXISTS pg_trgm;
+   CREATE EXTENSION IF NOT EXISTS vector;
+   ```
+3. Go to **Settings → Database**, copy the **Connection pooler** URL and **Direct connection** URL
 
 ### 3. Configure environment
 
-```powershell
-Copy-Item .env.local.example .env.local
-notepad .env.local
+```bash
+cp .env.local.example .env.local
 ```
 
 Fill in:
-- `DATABASE_URL` and `DIRECT_URL` from step 2
-- `NEXTAUTH_SECRET` (generate with: `[System.Convert]::ToBase64String((1..32 | ForEach-Object { Get-Random -Maximum 256 }))`)
-- Optionally: an AI provider key, OAuth keys, Resend key
+- `DATABASE_URL` — Supabase pooler URL
+- `DIRECT_URL` — Supabase direct URL
+- `NEXTAUTH_SECRET` — generate with `openssl rand -base64 32`
+- Optionally: an AI provider key (OpenAI, Anthropic, etc.)
 
-### 4. Push the schema to Supabase
+### 4. Push schema and start
 
-```powershell
-npm run db:push
+```bash
+npm run db:push    # Creates 81 tables
+npm run dev        # http://localhost:3000
 ```
 
-This creates all 81 tables, 61 enums, and the necessary extensions.
+## Features
 
-### 5. Run the dev server
+### Completed (Weeks 1-3)
 
-```powershell
-npm run dev
-```
+| Section | Features |
+|---|---|
+| **Auth** | Sign up/in, email verification, password reset, 2FA TOTP, Google/Apple OAuth |
+| **Trades** | Full CRUD, screenshots, filters, stats, edit audit log, pre-flight checklist |
+| **Accounts** | Multi-account, 3-step wizard, CSV import, combined equity, health score |
+| **Risk Engine** | Position size calculator, Day Capital meter, DD tracker, Kelly Criterion, Monte Carlo |
+| **Mind State** | Non-dismissible pre-trade modal, tilt detector, DQS, voice journaling, mood timeline |
+| **Analytics** | Equity curve, 12 KPIs, behavior tax, regime detection, what-if simulator, asymmetry score |
+| **Chart Vault** | Screenshot manager, Konva annotation, AI pattern detection, semantic search, quiz |
+| **Playbook** | Setup library, 7-step wizard, adherence score, drift detector, retirement |
+| **AI Coach** | Streaming chat, trade grading, devil's advocate, weekly reviews, pattern detection |
 
-Visit [http://localhost:3000](http://localhost:3000). You should be redirected to `/sign-in`. Create an account, then you land on the dashboard.
+### Planned (Weeks 4-12)
 
-## Available Scripts
-
-```powershell
-npm run dev          # Start dev server (http://localhost:3000)
-npm run build        # Production build
-npm run start        # Start production server
-npm run lint         # Run ESLint
-npm run typecheck    # Run TypeScript type checking
-npm run format       # Auto-format with Prettier
-npm run db:generate  # Regenerate Prisma client
-npm run db:push      # Push schema changes to DB (no migration files)
-npm run db:studio    # Open Prisma Studio (DB GUI)
-npm run db:seed      # Seed the database with sample data
-```
+- Goals & Habits (Process Score, milestones, streaks)
+- Reports (Daily/weekly/yearly, Year Wrapped cinematic)
+- Settings (Profile, themes, preferences)
+- Prop Firm Compliance Engine (FTMO, The5ers, Topstep)
+- Broker OAuth (cTrader, Tradovate, TradeLocker)
+- Public profiles
+- PWA + mobile
+- Marketing site
 
 ## Project Structure
 
 ```
 app/
 ├── prisma/
-│   ├── schema.prisma      # 81 models, 61 enums, all sections
+│   ├── schema.prisma      # 81 models, 61 enums
 │   └── seed.ts            # Dev seed data
 ├── src/
 │   ├── app/               # Next.js App Router
-│   │   ├── (auth)/        # Public auth pages (sign-in, sign-up, etc.)
-│   │   ├── (app)/         # Protected app pages (dashboard, etc.)
-│   │   └── api/           # API routes
-│   ├── components/
-│   │   ├── ui/            # Shadcn primitives (35 components)
+│   │   ├── (auth)/        # Auth pages
+│   │   ├── (app)/         # Protected app pages
+│   │   └── api/           # 75+ API routes
+│   ├── components/        # 100+ React components
+│   │   ├── ui/            # Shadcn primitives
 │   │   ├── motion/        # AnimatedNumber, FadeIn, SlideUp
 │   │   ├── auth/          # Auth forms
-│   │   └── app/           # Sidebar, top bar, nav
-│   ├── lib/
-│   │   ├── ai/            # Pluggable AI provider (6 providers)
-│   │   ├── auth.ts        # NextAuth v5 config
-│   │   ├── auth-config.ts # Edge-safe config
-│   │   ├── auth-edge.ts   # Edge auth() for middleware
-│   │   ├── db.ts          # Prisma singleton
-│   │   ├── env.ts         # Type-safe env access
-│   │   ├── motion.ts      # Framer Motion presets
-│   │   ├── two-factor.ts  # TOTP + backup codes
-│   │   ├── email.ts       # Resend + dev fallback
-│   │   ├── rate-limit.ts  # In-memory token bucket
-│   │   ├── validators.ts  # Shared zod schemas
-│   │   └── utils.ts       # cn() + formatters
-│   ├── styles/
-│   │   └── tokens.css     # 124 design tokens
-│   ├── types/
-│   │   └── next-auth.d.ts # Session/User type augmentation
-│   └── middleware.ts      # Route protection
-├── prds/                  # 12 section PRDs + master PRD
-└── README.md              # This file
+│   │   ├── app/           # Sidebar, top bar, nav
+│   │   ├── trades/        # Trade log components
+│   │   ├── accounts/      # Account sync components
+│   │   ├── risk/          # Risk engine components
+│   │   ├── mind/          # Mind state components
+│   │   ├── analytics/     # Performance lab components
+│   │   ├── charts/        # Chart vault components
+│   │   ├── playbook/      # Playbook components
+│   │   └── coach/         # AI coach components
+│   ├── lib/               # Business logic
+│   │   ├── ai/            # 6-provider AI abstraction
+│   │   ├── analytics/     # KPIs, behavior tax, regime, decay
+│   │   ├── risk/          # Position size, Kelly, Monte Carlo
+│   │   ├── mind/          # DQS, tilt detector, mood
+│   │   ├── playbook/      # Adherence, drift, retirement
+│   │   ├── coach/         # System prompts, tools, grader
+│   │   ├── queries/       # Server-side data fetching
+│   │   └── validators/    # Zod schemas
+│   └── styles/            # Design tokens
+├── prds/                  # 12 section PRDs + master
+├── LICENSE                # MIT
+├── CONTRIBUTING.md        # How to contribute
+└── SETUP.md               # Detailed setup guide
 ```
 
-## What's Built (Week 1 / Phase 1)
+## AI Provider
 
-- Next.js 14 project with strict TypeScript, Tailwind 3, Shadcn/ui
-- 35+ UI components (button, card, dialog, command palette, etc.)
-- 3 motion components (AnimatedNumber, FadeIn, SlideUp)
-- Glassmorphism design system (GlassPanel, GlassCard, StatCard)
-- 124 design tokens (color, typography, motion, shadows, glass)
-- Dark-mode-first with light-mode override
-- 81-model Prisma schema (all 12 sections)
-- 6-provider AI abstraction (OpenAI, Anthropic, OpenRouter, Gemini, Ollama, Mock)
-- NextAuth v5 with email/password, Google OAuth, Apple OAuth
-- 2FA TOTP with QR codes and backup codes
-- Email verification, password reset
-- Rate limiting on auth endpoints
-- Protected dashboard with sidebar + top bar
-- Sign-in, sign-up, forgot-password, reset-password, verify-email pages
-- Profile + account pages with 2FA management
-- Edge-safe middleware for route protection
-- Form validation with zod + react-hook-form
-
-## What's Next (Week 2 / Phase 2 — Vertical Slice #1)
-
-Trader can log a trade end-to-end:
-- Trade Log (full CRUD, screenshots, linked journal)
-- Account Sync (add account wizard, CSV import)
-- Risk Engine (position size calculator + Day Capital meter + DD tracker)
-- Mind State (pre-trade modal, mandatory check-in)
-
-## AI Provider Notes
-
-The AI provider abstraction supports 6 backends out of the box. Set `AI_PROVIDER` in `.env.local`:
+Set `AI_PROVIDER` in `.env.local`:
 
 | Provider | Required Env | Default Model |
 |---|---|---|
@@ -153,36 +148,31 @@ The AI provider abstraction supports 6 backends out of the box. Set `AI_PROVIDER
 | `anthropic` | `ANTHROPIC_API_KEY` | claude-3-5-sonnet |
 | `openrouter` | `OPENROUTER_API_KEY` | anthropic/claude-3.5-sonnet |
 | `gemini` | `GEMINI_API_KEY` | gemini-1.5-pro |
-| `ollama` | (local) | llama3.1 |
+| `ollama` | (local, free) | llama3.1 |
 | `mock` | (none) | echo (for dev) |
 
-The factory pattern means adding a 7th provider is a single file in `src/lib/ai/providers/`.
+## Scripts
 
-## Design System Philosophy
+```bash
+npm run dev          # Start dev server
+npm run build        # Production build
+npm run start        # Start production server
+npm run lint         # ESLint
+npm run typecheck    # TypeScript check
+npm run db:push      # Push schema to DB
+npm run db:studio    # Prisma Studio GUI
+npm run db:seed      # Seed sample data
+npm run format       # Prettier
+```
 
-- **Dark-mode first.** Default. Light mode available via `.light` class.
-- **Glassmorphism surfaces.** `backdrop-blur-xl bg-zinc-950/60 border border-white/5` is the default elevation.
-- **Type-safe variants.** Every component uses class-variance-authority.
-- **Accessible.** WCAG 2.2 AA, focus-visible rings, screen-reader labels, reduced-motion respect.
-- **Performant.** CSS-only animations where possible, Framer Motion only where needed.
+## Contributing
 
-## 12-Section Architecture
-
-The 12 product sections (see `prds/PRD-MASTER.md`):
-
-1. **Command Center** — Dashboard, decision card, equity ECG
-2. **Trade Log** — Trade entry, adherence, audit log
-3. **Chart Vault** — Screenshot manager + AI vision
-4. **Mind State** — Emotions, tilt detection, voice journaling
-5. **Risk Engine** — Position sizing, Monte Carlo, drawdown
-6. **Performance Lab** — Analytics, behavior tax, regime detection
-7. **Playbook** — Setup library, adherence score
-8. **AI Coach** — Chat, voice, devil's advocate
-9. **Goals & Habits** — Process score, milestones
-10. **Reports** — Daily/weekly/yearly, Year Wrapped
-11. **Account Sync** — Multi-broker, prop firm compliance
-12. **Settings & Infrastructure** — Profile, billing, GDPR
+See [CONTRIBUTING.md](./CONTRIBUTING.md). PRs welcome. Read the PRDs first.
 
 ## License
 
-Private. All rights reserved.
+MIT — see [LICENSE](./LICENSE). Do whatever you want. Just don't blame us for your trading losses.
+
+## Disclaimer
+
+OpenTracker is a journaling and analytics tool. It is NOT financial advice. The AI Coach coaches your process, not your trades. You are responsible for your own trading decisions. Trading forex carries substantial risk of loss. Never trade with money you can't afford to lose.

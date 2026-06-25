@@ -43,7 +43,7 @@ export function CoachEmpty({ hasConversations }: CoachEmptyProps) {
       <EmptyState
         size="lg"
         icon={<Brain className="h-7 w-7" aria-hidden />}
-        title="Edge Coach"
+        title="OTT Coach"
         description="Your co-founder, in your corner. Pick a quick prompt below or start a fresh conversation."
       />
       <div className="w-full max-w-3xl">

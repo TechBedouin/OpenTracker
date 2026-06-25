@@ -37,7 +37,7 @@ const serverSchema = z.object({
   STRIPE_PREMIUM_PRICE_ID: z.string().optional(),
 
   RESEND_API_KEY: z.string().optional(),
-  EMAIL_FROM: z.string().default("Edge <hello@edge.app>"),
+  EMAIL_FROM: z.string().default("OpenTracker <hello@opentracker.app>"),
 
   SENTRY_DSN: z.string().url().optional(),
   POSTHOG_KEY: z.string().optional(),
@@ -49,7 +49,7 @@ const serverSchema = z.object({
 
 const clientSchema = z.object({
   NEXT_PUBLIC_APP_URL: z.string().url().default("http://localhost:3000"),
-  NEXT_PUBLIC_APP_NAME: z.string().default("Edge"),
+  NEXT_PUBLIC_APP_NAME: z.string().default("OpenTracker"),
 });
 
 const clientEnvSource = {

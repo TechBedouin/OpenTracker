@@ -9,7 +9,7 @@ import { Breadcrumbs } from "@/components/app/breadcrumbs";
 import { AccountWizard } from "@/components/accounts/account-wizard";
 
 export const metadata: Metadata = {
-  title: "Add account — Edge",
+  title: "Add account — OpenTracker",
   description: "Set up a new trading account.",
 };
 

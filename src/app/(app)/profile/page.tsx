@@ -7,8 +7,8 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/com
 import { ChangePasswordCard } from "@/components/app/change-password-card";
 
 export const metadata: Metadata = {
-  title: "Profile — Edge",
-  description: "Your Edge profile.",
+  title: "Profile — OpenTracker",
+  description: "Your OpenTracker profile.",
 };
 
 export default async function ProfilePage() {

@@ -1,4 +1,4 @@
-# Edge — Setup Guide
+# OpenTracker — Setup Guide
 
 Follow these steps exactly. Windows PowerShell.
 

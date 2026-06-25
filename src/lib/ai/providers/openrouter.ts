@@ -8,7 +8,7 @@ import type {
 import { parseSseStream, safeJsonParse } from "../provider";
 
 const OPENROUTER_URL = "https://openrouter.ai/api/v1/chat/completions";
-const APP_NAME = "Edge";
+const APP_NAME = "OpenTracker";
 
 interface OpenAIMessage {
   role: "system" | "user" | "assistant";

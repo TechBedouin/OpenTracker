@@ -5,8 +5,8 @@ import { ForgotPasswordForm } from "@/components/auth/forgot-password-form";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 
 export const metadata: Metadata = {
-  title: "Reset password — Edge",
-  description: "Reset your Edge account password.",
+  title: "Reset password — OpenTracker",
+  description: "Reset your OpenTracker account password.",
 };
 
 export default function ForgotPasswordPage() {

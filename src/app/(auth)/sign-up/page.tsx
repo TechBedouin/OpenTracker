@@ -7,8 +7,8 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/com
 import { Separator } from "@/components/ui/separator";
 
 export const metadata: Metadata = {
-  title: "Create account — Edge",
-  description: "Create your Edge trading journal account.",
+  title: "Create account — OpenTracker",
+  description: "Create your OpenTracker trading journal account.",
 };
 
 export default function SignUpPage() {
@@ -16,7 +16,7 @@ export default function SignUpPage() {
     <Card className="border-border/60 bg-card/80 backdrop-blur-xl">
       <CardHeader className="space-y-1 text-center">
         <CardTitle className="text-2xl font-semibold tracking-tight">
-          Create your Edge account
+          Create your OpenTracker account
         </CardTitle>
         <CardDescription>
           Free forever. Upgrade only when you&apos;re ready for AI coaching.

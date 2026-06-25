@@ -15,7 +15,7 @@ import { getCombinedStats, getAccountEquitySeries } from "@/lib/queries/accounts
 import { formatCurrency, formatNumber, formatPercent } from "@/lib/utils";
 
 export const metadata: Metadata = {
-  title: "Accounts — Edge",
+  title: "Accounts — OpenTracker",
   description: "Multi-account cockpit for your prop firms, brokers, and demo accounts.",
 };
 

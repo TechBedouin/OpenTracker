@@ -14,7 +14,7 @@ interface TradeEmptyStateProps {
 
 export function TradeEmptyState({
   title = "No trades yet",
-  description = "Your trade log is the single source of truth. Log your first trade and Edge will start learning your edge.",
+  description = "Your trade log is the single source of truth. Log your first trade and OpenTracker will start learning your edge.",
   hasFilters = false,
 }: TradeEmptyStateProps) {
   return (

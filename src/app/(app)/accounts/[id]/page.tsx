@@ -46,7 +46,7 @@ import { CsvImport } from "@/components/accounts/csv-import";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 
 export const metadata: Metadata = {
-  title: "Account — Edge",
+  title: "Account — OpenTracker",
   description: "Account detail, equity curve, trades, and compliance.",
 };
 
